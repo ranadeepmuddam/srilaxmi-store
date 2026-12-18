@@ -144,25 +144,22 @@ router.post('/send-otp', async (req, res) => {
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
     try {
-        const { name, email, phone, password, emailOtp, phoneOtp } = req.body;
+        const { name, email, phone, password } = req.body;
 
-        if (!name || !email || !phone || !password || !emailOtp || !phoneOtp) {
-            return res.status(400).json({ message: 'All fields including Email OTP and Phone OTP are required.' });
+        if (!name || !email || !phone || !password) {
+            return res.status(400).json({ message: 'Name, email, phone number, and password are required.' });
         }
 
         const cleanEmail = email.trim().toLowerCase();
         const cleanPhone = normalizePhone(phone);
+        if (cleanPhone.length < 10) {
+            return res.status(400).json({ message: 'Please enter a valid 10-digit phone number.' });
+        }
 
         const existingUser = await User.findOne({ $or: [{ email: cleanEmail }, { phone: cleanPhone }] });
         if (existingUser) {
-            return res.status(400).json({ message: 'Email or phone number already registered.' });
+            return res.status(400).json({ message: 'An account already exists with this email or phone number. Please sign in.' });
         }
-
-        const emailCheck = await verifyOtpCode({ identifier: cleanEmail, type: 'email', purpose: 'register', code: emailOtp });
-        if (!emailCheck.ok) return res.status(400).json({ message: emailCheck.message });
-
-        const phoneCheck = await verifyOtpCode({ identifier: cleanPhone, type: 'phone', purpose: 'register', code: phoneOtp });
-        if (!phoneCheck.ok) return res.status(400).json({ message: phoneCheck.message });
 
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
@@ -176,7 +173,7 @@ router.post('/register', async (req, res) => {
             isPhoneVerified: true,
             role: 'customer',
             lastLogin: Date.now(),
-            activities: [{ action: 'Registered', details: 'Verified email & phone via OTP' }]
+            activities: [{ action: 'Registered', details: 'User registered account' }]
         });
 
         sendEmail({

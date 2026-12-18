@@ -6,11 +6,12 @@ import toast from 'react-hot-toast';
 import AuthLiveBackground from '../components/AuthLiveBackground';
 
 const Login = () => {
-    const [mode, setMode] = useState('password'); // 'password' | 'otp' | 'forgot'
-    const [otpType, setOtpType] = useState('email'); // 'email' | 'phone'
+    const [mode, setMode] = useState('password'); // 'password' | 'forgot'
+    const [otpType, setOtpType] = useState('email');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
+    const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [identifier, setIdentifier] = useState('');
     const [otp, setOtp] = useState('');
     const [otpSent, setOtpSent] = useState(false);
@@ -18,7 +19,7 @@ const Login = () => {
     const [demoPhoneOtp, setDemoPhoneOtp] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const { login, loginWithOtp } = useAuth();
+    const { login } = useAuth();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -41,7 +42,7 @@ const Login = () => {
         }
     };
 
-    const handleSendLoginOtp = async (e) => {
+    const handleSendResetOtp = async (e) => {
         if (e) e.preventDefault();
         setError('');
         if (!identifier.trim()) {
@@ -53,12 +54,12 @@ const Login = () => {
             const res = await api.post('/auth/send-otp', {
                 identifier: identifier.trim(),
                 type: otpType,
-                purpose: mode === 'forgot' ? 'reset' : 'login'
+                purpose: 'reset'
             });
             setOtpSent(true);
             setResendTimer(30);
             setDemoPhoneOtp(res.data.phoneOtpDemo || '');
-            toast.success(otpType === 'email' ? 'OTP sent to your email!' : 'Phone OTP generated!');
+            toast.success(otpType === 'email' ? 'Reset OTP sent to your email!' : 'Phone OTP generated!');
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to send OTP.');
         } finally {
@@ -71,6 +72,10 @@ const Login = () => {
         setError('');
         if (newPassword.length < 6) {
             setError('New password must be at least 6 characters.');
+            return;
+        }
+        if (newPassword !== confirmNewPassword) {
+            setError('Passwords do not match.');
             return;
         }
         setLoading(true);
@@ -86,23 +91,10 @@ const Login = () => {
             setOtpSent(false);
             setOtp('');
             setNewPassword('');
+            setConfirmNewPassword('');
             if (otpType === 'email') setEmail(identifier.trim());
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to reset password.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleVerifyLoginOtp = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-        try {
-            await loginWithOtp(identifier.trim(), otpType, otp.trim());
-            navigate('/');
-        } catch (err) {
-            setError(err.response?.data?.message || 'Invalid OTP.');
         } finally {
             setLoading(false);
         }
@@ -130,132 +122,97 @@ const Login = () => {
                 <div className="auth-card">
                     <div className="logo-section">
                         <div className="logo-mark">SL</div>
-                        <h2>Welcome <em>back</em></h2>
+                        <h2>{mode === 'forgot' ? <>Reset <em>password</em></> : <>Welcome <em>back</em></>}</h2>
                         <p>Srilaxmi Electrical &amp; Engineering</p>
                     </div>
 
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
-                    <button
-                        type="button"
-                        className={`btn btn-sm ${mode === 'password' ? 'btn-primary' : 'btn-secondary'}`}
-                        style={{ flex: 1 }}
-                        onClick={() => { setMode('password'); setError(''); }}
-                    >
-                        Password
-                    </button>
-                    <button
-                        type="button"
-                        className={`btn btn-sm ${mode === 'otp' ? 'btn-primary' : 'btn-secondary'}`}
-                        style={{ flex: 1 }}
-                        onClick={() => { setMode('otp'); setError(''); }}
-                    >
-                        OTP (Email / Phone)
-                    </button>
-                </div>
+                    {error && <div className="error-msg">{error}</div>}
 
-                {error && <div className="error-msg">{error}</div>}
-
-                {mode === 'password' ? (
-                    <form onSubmit={handlePasswordLogin}>
-                        <div className="form-group">
-                            <label htmlFor="login-email">Email Address</label>
-                            <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" required />
-                        </div>
-                        <div className="form-group" style={{ marginBottom: '10px' }}>
-                            <label htmlFor="login-password">Password</label>
-                            <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required />
-                        </div>
-                        <div style={{ textAlign: 'right', marginBottom: '16px' }}>
-                            <button
-                                type="button"
-                                onClick={() => { setMode('forgot'); setOtpSent(false); setError(''); setOtp(''); }}
-                                style={{ background: 'none', color: 'var(--accent)', fontSize: '13px', fontWeight: 600 }}
-                            >
-                                Forgot password?
-                            </button>
-                        </div>
-                        <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
-                            {loading ? 'Signing in...' : 'Sign In'}
-                        </button>
-                    </form>
-                ) : !otpSent ? (
-                    <form onSubmit={handleSendLoginOtp}>
-                        <div className="form-group">
-                            <label>{mode === 'forgot' ? 'Reset via' : 'Verify via'}</label>
-                            <select value={otpType} onChange={(e) => { setOtpType(e.target.value); setIdentifier(''); setError(''); }}>
-                                <option value="email">Email OTP</option>
-                                <option value="phone">Phone Number OTP</option>
-                            </select>
-                        </div>
-                        <div className="form-group">
-                            <label>{otpType === 'email' ? 'Email Address' : 'Phone Number'}</label>
-                            <input
-                                type={otpType === 'email' ? 'email' : 'tel'}
-                                value={identifier}
-                                onChange={(e) => setIdentifier(e.target.value)}
-                                placeholder={otpType === 'email' ? 'your@email.com' : '10-digit mobile number'}
-                                required
-                            />
-                        </div>
-                        <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
-                            {loading ? 'Sending OTP...' : (mode === 'forgot' ? 'Send Reset OTP' : 'Send Login OTP')}
-                        </button>
-                    </form>
-                ) : mode === 'forgot' ? (
-                    <form onSubmit={handleResetPassword}>
-                        {demoPhoneOtp && (
-                            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '10px 12px', borderRadius: '8px', fontSize: '12px', color: '#1e40af', marginBottom: '14px' }}>
-                                Free Phone OTP: <strong>{demoPhoneOtp}</strong>
+                    {mode === 'password' ? (
+                        <form onSubmit={handlePasswordLogin}>
+                            <div className="form-group">
+                                <label htmlFor="login-email">Email Address</label>
+                                <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" required />
                             </div>
-                        )}
-                        <div className="form-group">
-                            <label>Enter 6-Digit OTP</label>
-                            <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit OTP" maxLength={6} required />
-                        </div>
-                        <div className="form-group">
-                            <label>New Password</label>
-                            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 6 characters" required />
-                        </div>
-                        <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
-                            {loading ? 'Updating...' : 'Update Password'}
-                        </button>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} disabled={resendTimer > 0 || loading} onClick={() => handleSendLoginOtp()}>
-                                {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend OTP'}
-                            </button>
-                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
-                                Back
-                            </button>
-                        </div>
-                    </form>
-                ) : (
-                    <form onSubmit={handleVerifyLoginOtp}>
-                        {demoPhoneOtp && (
-                            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '10px 12px', borderRadius: '8px', fontSize: '12px', color: '#1e40af', marginBottom: '14px' }}>
-                                Free Phone OTP: <strong>{demoPhoneOtp}</strong>
+                            <div className="form-group" style={{ marginBottom: '10px' }}>
+                                <label htmlFor="login-password">Password</label>
+                                <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required />
                             </div>
-                        )}
-                        <div className="form-group">
-                            <label>Enter 6-Digit OTP</label>
-                            <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit OTP" maxLength={6} required />
-                        </div>
-                        <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
-                            {loading ? 'Verifying...' : 'Verify & Sign In'}
-                        </button>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} disabled={resendTimer > 0 || loading} onClick={() => handleSendLoginOtp()}>
-                                {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend OTP'}
+                            <div style={{ textAlign: 'right', marginBottom: '16px' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => { setMode('forgot'); setOtpSent(false); setError(''); setOtp(''); }}
+                                    style={{ background: 'none', color: 'var(--accent)', fontSize: '13px', fontWeight: 600 }}
+                                >
+                                    Forgot password?
+                                </button>
+                            </div>
+                            <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+                                {loading ? 'Signing in...' : 'Sign In'}
                             </button>
-                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
-                                Change
+                        </form>
+                    ) : !otpSent ? (
+                        <form onSubmit={handleSendResetOtp}>
+                            <div className="form-group">
+                                <label>Reset via</label>
+                                <select value={otpType} onChange={(e) => { setOtpType(e.target.value); setIdentifier(''); setError(''); }}>
+                                    <option value="email">Email OTP</option>
+                                    <option value="phone">Phone Number OTP</option>
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label>{otpType === 'email' ? 'Email Address' : 'Phone Number'}</label>
+                                <input
+                                    type={otpType === 'email' ? 'email' : 'tel'}
+                                    value={identifier}
+                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    placeholder={otpType === 'email' ? 'your@email.com' : '10-digit mobile number'}
+                                    required
+                                />
+                            </div>
+                            <button type="submit" className="btn btn-primary btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
+                                {loading ? 'Sending OTP...' : 'Send Reset OTP'}
                             </button>
-                        </div>
-                    </form>
-                )}
+                            <button type="button" className="btn btn-secondary btn-full" onClick={() => { setMode('password'); setError(''); }}>
+                                Back to Sign In
+                            </button>
+                        </form>
+                    ) : (
+                        <form onSubmit={handleResetPassword}>
+                            {demoPhoneOtp && (
+                                <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '10px 12px', borderRadius: '8px', fontSize: '12px', color: '#1e40af', marginBottom: '14px' }}>
+                                    Free Phone OTP: <strong>{demoPhoneOtp}</strong>
+                                </div>
+                            )}
+                            <div className="form-group">
+                                <label>Enter 6-Digit OTP</label>
+                                <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit OTP" maxLength={6} required />
+                            </div>
+                            <div className="form-group">
+                                <label>New Password</label>
+                                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 6 characters" required />
+                            </div>
+                            <div className="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} placeholder="Re-enter new password" required />
+                            </div>
+                            <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
+                                {loading ? 'Updating...' : 'Update Password'}
+                            </button>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button type="button" className="btn btn-secondary" style={{ flex: 1 }} disabled={resendTimer > 0 || loading} onClick={() => handleSendResetOtp()}>
+                                    {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend OTP'}
+                                </button>
+                                <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
+                                    Back
+                                </button>
+                            </div>
+                        </form>
+                    )}
 
-                <p className="switch-link">
-                    Don't have an account?<Link to="/register">Sign Up</Link>
-                </p>
+                    <p className="switch-link">
+                        Don't have an account?<Link to="/register">Sign Up</Link>
+                    </p>
                 </div>
             </div>
         </div>

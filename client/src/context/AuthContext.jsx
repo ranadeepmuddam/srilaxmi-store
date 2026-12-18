@@ -44,8 +44,8 @@ export const AuthProvider = ({ children }) => {
         return res.data;
     };
 
-    const register = async ({ name, email, phone, password, emailOtp, phoneOtp }) => {
-        const res = await api.post('/auth/register', { name, email, phone, password, emailOtp, phoneOtp });
+    const register = async ({ name, email, phone, password }) => {
+        const res = await api.post('/auth/register', { name, email, phone, password });
         sessionStorage.setItem('token', res.data.token);
         sessionStorage.setItem('user', JSON.stringify(res.data.user));
         setUser(res.data.user);
