@@ -74,12 +74,28 @@ const Register = () => {
     return (
         <div className="auth-page">
             <AuthLiveBackground />
-            <div className="auth-card">
-                <div className="logo-section">
-                    <div className="logo-mark">SL</div>
-                    <h2>Create Account</h2>
-                    <p>Verify email &amp; phone number to join</p>
-                </div>
+            <div className="auth-shell">
+                <aside className="auth-brand-panel">
+                    <span className="auth-eyebrow">KALTAKUNTA · EST. 2014</span>
+                    <h1>
+                        Open your <em>trade &amp; retail</em> account.
+                    </h1>
+                    <p>
+                        Verify your email and phone number once via OTP to unlock instant online ordering, live section discounts, and digital invoices.
+                    </p>
+                    <div className="auth-brand-pills">
+                        <span>Email + Phone OTP</span>
+                        <span>Wholesale &amp; Retail</span>
+                        <span>Cash on Delivery</span>
+                    </div>
+                </aside>
+
+                <div className="auth-card">
+                    <div className="logo-section">
+                        <div className="logo-mark">SL</div>
+                        <h2>Create <em>account</em></h2>
+                        <p>Verify email &amp; phone number to join</p>
+                    </div>
 
                 {error && <div className="error-msg">{error}</div>}
 
@@ -135,6 +151,7 @@ const Register = () => {
                 <p className="switch-link">
                     Already have an account?<Link to="/login">Sign In</Link>
                 </p>
+                </div>
             </div>
         </div>
     );

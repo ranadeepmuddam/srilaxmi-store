@@ -3,20 +3,20 @@
    Daylight Retail Storefront — Light Ink & Industrial Cobalt
    ======================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --bg-deep:    #eef2f6;
-  --bg:         #f4f6f9;
+  --bg-deep:    #e8e2d5;
+  --bg:         #f2eee6;
   --bg-card:    #ffffff;
-  --bg-raised:  #f8fafc;
-  --hairline:   #e2e8f0;
+  --bg-raised:  #faf7f2;
+  --hairline:   #dfd8ca;
 
-  --text:       #0f172a;
-  --text-sec:   #475569;
-  --text-muted: #64748b;
+  --text:       #0b0d14;
+  --text-sec:   #474c59;
+  --text-muted: #6b7280;
 
-  /* Industrial Cobalt Blue (Havells / Polycab retail feel) */
+  /* One Accent Hue: Industrial Cobalt */
   --accent:       #1d4ed8;
   --accent-light: #2563eb;
   --accent-dim:   #eff6ff;
@@ -36,12 +36,12 @@
   --s16: 64px;
   --s20: 80px;
 
-  --r-sm:  6px;
-  --r:     8px;
-  --r-md:  12px;
-  --r-lg:  16px;
+  --r-sm:  8px;
+  --r:     12px;
+  --r-md:  18px;
+  --r-lg:  28px;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: 'JetBrains Mono', monospace;
@@ -240,7 +240,7 @@ input, textarea, select { font-family: var(--font); outline: none; }
   border-radius: var(--r-sm);
 }
 
-/* ── Auth Pages & 3D Live Wallpaper ─────── */
+/* ── Auth Pages (Scrolltide Ink + Paper Split Stage, Zero-Image Instant Load) ── */
 .auth-page {
   position: relative;
   overflow: hidden;
@@ -249,76 +249,167 @@ input, textarea, select { font-family: var(--font); outline: none; }
   align-items: center;
   justify-content: center;
   padding: var(--s6);
-  background: linear-gradient(135deg, #eef2f7 0%, #e2e8f0 100%);
+  background: #05070c;
 }
 
-.auth-live-bg {
+.auth-schematic-bg {
   position: absolute;
-  inset: -40px;
-  perspective: 1200px;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
 }
 
-.auth-live-grid {
+.auth-schematic-grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
-  transform: perspective(900px) rotateX(24deg) scale(1.2);
-  transform-origin: center bottom;
 }
 
-.auth-float-tile {
+.auth-schematic-lines {
   position: absolute;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
-  animation: float3d ease-in-out infinite alternate;
-  will-change: transform;
-  opacity: 0.9;
-}
-
-.auth-float-tile img {
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-@keyframes float3d {
-  0% {
-    margin-top: 0px;
-    margin-left: 0px;
-    rotate: x 8deg;
-  }
-  50% {
-    margin-top: -18px;
-    margin-left: 12px;
-    rotate: y 12deg;
-  }
-  100% {
-    margin-top: 14px;
-    margin-left: -10px;
-    rotate: x -8deg;
-  }
+.auth-schematic-lines .trace {
+  fill: none;
+  stroke: rgba(59, 130, 246, 0.25);
+  stroke-width: 1.5;
+  stroke-dasharray: 12 10;
+  animation: trace-flow 18s linear infinite;
+}
+
+.auth-schematic-lines .trace-2,
+.auth-schematic-lines .trace-4 {
+  stroke: rgba(245, 158, 11, 0.22);
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+
+.auth-schematic-lines .node {
+  fill: #3b82f6;
+  opacity: 0.7;
+}
+
+@keyframes trace-flow {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -440; }
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 940px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: var(--s8);
+  align-items: center;
+  animation: auth-enter 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes auth-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.auth-brand-panel {
+  color: #eef0f5;
+  padding-right: var(--s4);
+}
+
+.auth-eyebrow {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #60a5fa;
+  margin-bottom: var(--s4);
+}
+
+.auth-brand-panel h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin-bottom: var(--s4);
+}
+
+.auth-brand-panel h1 em,
+.auth-card .logo-section h2 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #60a5fa;
+}
+
+.auth-card .logo-section h2 em {
+  color: var(--accent);
+}
+
+.auth-brand-panel p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #a3a9b8;
+  max-width: 400px;
+  margin-bottom: var(--s6);
+}
+
+.auth-brand-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.auth-brand-pills span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 14px;
+  border-radius: 999px;
 }
 
 .auth-card {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 400px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: var(--r-lg);
-  padding: var(--s10) var(--s8);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+  max-width: 420px;
+  justify-self: end;
+  background: #f2eee6;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 28px;
+  padding: var(--s8);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+}
+
+.auth-card .btn {
+  border-radius: 999px;
+}
+
+.auth-card .form-group input,
+.auth-card .form-group select {
+  background: #ffffff;
+  border-color: #d6d3cd;
+}
+
+@media (max-width: 820px) {
+  .auth-shell { grid-template-columns: 1fr; max-width: 420px; }
+  .auth-brand-panel { display: none; }
+  .auth-card { justify-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-schematic-lines .trace,
+  .auth-shell,
+  .floating-basket-btn.basket-bounce { animation: none !important; }
 }
 
 .auth-card .logo-section {
@@ -380,17 +471,17 @@ input, textarea, select { font-family: var(--font); outline: none; }
   min-height: 96px;
 }
 
-/* ── Buttons ─────────────────────────────── */
+/* ── Buttons (Scrolltide pill actions) ───── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s2);
   padding: 10px var(--s5);
-  border-radius: var(--r);
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  transition: background 150ms var(--ease), transform 120ms var(--ease), border-color 150ms var(--ease);
+  transition: background 200ms var(--ease), transform 180ms var(--ease), border-color 200ms var(--ease);
   cursor: pointer;
   border: none;
   line-height: 1;
@@ -692,7 +783,7 @@ input, textarea, select { font-family: var(--font); outline: none; }
   position: sticky;
   top: 64px;
   z-index: 900;
-  background: rgba(244, 246, 249, 0.94);
+  background: rgba(242, 238, 230, 0.94);
   backdrop-filter: blur(10px);
   padding: var(--s4) 0;
   margin-bottom: var(--s6);
@@ -886,10 +977,10 @@ input, textarea, select { font-family: var(--font); outline: none; }
   padding: 8px var(--s4);
   background: var(--accent);
   color: #ffffff;
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  transition: background 150ms var(--ease), transform 120ms var(--ease);
+  transition: background 200ms var(--ease), transform 180ms var(--ease);
 }
 
 .buy-btn:hover { background: var(--accent-light); }
@@ -1547,7 +1638,7 @@ tbody td:first-child { color: var(--text); font-weight: 600; }
 
 /* ── Pro Storefront Hero (Post-Login) ───── */
 .home-hero-pro {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%);
+  background: #07080b;
   color: #ffffff;
   border-radius: var(--r-lg);
   padding: var(--s10);
@@ -1556,7 +1647,19 @@ tbody td:first-child { color: var(--text); font-weight: 600; }
   gap: var(--s8);
   align-items: center;
   margin-bottom: var(--s10);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 22px 48px rgba(7, 8, 11, 0.18);
+}
+
+.home-hero-pro-content h1 em,
+.section-title em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #60a5fa;
+}
+
+.section-title em {
+  color: var(--accent);
 }
 
 .hero-pro-badge {

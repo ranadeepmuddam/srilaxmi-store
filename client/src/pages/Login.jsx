@@ -74,12 +74,28 @@ const Login = () => {
     return (
         <div className="auth-page">
             <AuthLiveBackground />
-            <div className="auth-card">
-                <div className="logo-section">
-                    <div className="logo-mark">SL</div>
-                    <h2>Welcome Back</h2>
-                    <p>Sign in to Srilaxmi Electrical &amp; Engineering</p>
-                </div>
+            <div className="auth-shell">
+                <aside className="auth-brand-panel">
+                    <span className="auth-eyebrow">KALTAKUNTA · EST. 2014</span>
+                    <h1>
+                        Electrical &amp; Plumbing, <em>stocked right.</em>
+                    </h1>
+                    <p>
+                        Sign in to browse 74+ ISI-marked wires, MCBs, modular switches, water tanks, and CPVC fittings with live trade &amp; retail pricing.
+                    </p>
+                    <div className="auth-brand-pills">
+                        <span>100% Genuine ISI</span>
+                        <span>Same-Day Local Delivery</span>
+                        <span>GST Invoice</span>
+                    </div>
+                </aside>
+
+                <div className="auth-card">
+                    <div className="logo-section">
+                        <div className="logo-mark">SL</div>
+                        <h2>Welcome <em>back</em></h2>
+                        <p>Srilaxmi Electrical &amp; Engineering</p>
+                    </div>
 
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
                     <button
@@ -162,6 +178,7 @@ const Login = () => {
                 <p className="switch-link">
                     Don't have an account?<Link to="/register">Sign Up</Link>
                 </p>
+                </div>
             </div>
         </div>
     );

@@ -84,7 +84,7 @@ const Home = ({ onCartUpdate }) => {
                         )}
                     </div>
 
-                    <h1>Everything for Wiring, Switchgear &amp; Plumbing</h1>
+                    <h1>Everything for Wiring, Switchgear &amp; <em>Plumbing</em></h1>
                     <p>
                         Genuine ISI-marked copper wires, modular switches, MCBs, water tanks, and CPVC pipes —
                         ready for same-day local dispatch.
@@ -132,7 +132,7 @@ const Home = ({ onCartUpdate }) => {
                 <div className="products-header" style={{ marginBottom: '20px' }}>
                     <div>
                         <p className="section-label" style={{ marginBottom: '4px' }}>In stock now</p>
-                        <h2 className="section-title" style={{ marginBottom: 0 }}>Popular Products</h2>
+                        <h2 className="section-title" style={{ marginBottom: 0 }}>Popular <em>Products</em></h2>
                     </div>
 
                     <div className="filter-tabs">
