@@ -15,6 +15,9 @@ const sendEmail = async (options) => {
                 port: 587,
                 secure: false,
                 requireTLS: true,
+                connectionTimeout: 8000,
+                greetingTimeout: 8000,
+                socketTimeout: 10000,
                 tls: { rejectUnauthorized: false },
                 auth: {
                     user: process.env.EMAIL_USER,

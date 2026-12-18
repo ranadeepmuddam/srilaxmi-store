@@ -100,16 +100,15 @@ router.post('/checkout', verifyToken, async (req, res) => {
             <p>- Srilaxmi Electrical & Engineering</p>
         `;
 
-        // Send Email to Customer (use shipping email entered at checkout, fallback to account email)
+        // Send Customer Invoice Email & Store Owner Alert without blocking checkout response
         const customerEmail = shippingAddress.email || user.email;
-        const customerEmailResult = await sendEmail({
+        sendEmail({
             email: customerEmail,
             subject: `Invoice for Order #${order._id}`,
             html: invoiceHtml
-        });
+        }).catch(err => console.error('Customer email error:', err.message));
 
-        // Send Email Notification to Store Owner (Admin)
-        await sendEmail({
+        sendEmail({
             email: 'ranamuddam@gmail.com',
             subject: `New COD Order Received! #${order._id}`,
             html: `
@@ -120,15 +119,13 @@ router.post('/checkout', verifyToken, async (req, res) => {
                 <p><strong>Address:</strong> ${shippingAddress.location} - ${shippingAddress.pincode}</p>
                 <p><strong>Total Amount:</strong> ₹${totalAmount}</p>
             `
-        });
+        }).catch(err => console.error('Owner email error:', err.message));
 
         res.status(201).json({
-            message: customerEmailResult.mode === 'gmail'
-                ? 'Order placed! Invoice sent to your email.'
-                : 'Order placed! (Configure Gmail in server/.env for live inbox delivery)',
+            message: 'Order placed! Invoice email is being sent.',
             order,
-            emailMode: customerEmailResult.mode || 'failed',
-            emailPreviewUrl: customerEmailResult.previewUrl || null
+            emailMode: process.env.EMAIL_USER ? 'gmail' : 'ethereal',
+            emailPreviewUrl: null
         });
 
     } catch (error) {

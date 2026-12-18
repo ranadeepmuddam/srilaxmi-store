@@ -89,11 +89,12 @@ router.post('/send-otp', async (req, res) => {
             });
         }
 
-        // Login OTP
+        // Login or Password Reset OTP
         if (!identifier || !['email', 'phone'].includes(type)) {
             return res.status(400).json({ message: 'Provide email or phone number and type.' });
         }
 
+        const otpPurpose = purpose === 'reset' ? 'reset' : 'login';
         const cleanId = type === 'phone' ? normalizePhone(identifier) : identifier.trim().toLowerCase();
         const user = await User.findOne(type === 'phone' ? { phone: cleanId } : { email: cleanId });
         if (!user) {
@@ -101,25 +102,32 @@ router.post('/send-otp', async (req, res) => {
         }
 
         const otp = generateOtp();
-        await Otp.deleteMany({ identifier: cleanId, type, purpose: 'login' });
-        await Otp.create({ identifier: cleanId, type, purpose: 'login', codeHash: hashOtp(otp), expiresAt });
+        await Otp.deleteMany({ identifier: cleanId, type, purpose: otpPurpose });
+        await Otp.create({ identifier: cleanId, type, purpose: otpPurpose, codeHash: hashOtp(otp), expiresAt });
 
         if (type === 'email') {
+            const subject = otpPurpose === 'reset'
+                ? 'Reset Your Srilaxmi Store Password (OTP)'
+                : 'Your Srilaxmi Store Login OTP';
+            const titleText = otpPurpose === 'reset'
+                ? `Hi ${user.name}, use this OTP to reset your password:`
+                : `Your 6-digit login OTP for Srilaxmi Electrical &amp; Engineering is:`;
+
             await sendEmail({
                 email: cleanId,
-                subject: 'Your Srilaxmi Store Login OTP',
+                subject,
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 10px;">
                         <h2 style="color: #0f172a;">Hi ${user.name},</h2>
-                        <p style="color: #475569;">Your 6-digit login OTP for Srilaxmi Electrical &amp; Engineering is:</p>
+                        <p style="color: #475569;">${titleText}</p>
                         <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #1d4ed8; padding: 14px 20px; background: #eff6ff; border-radius: 8px; text-align: center; margin: 16px 0;">
                             ${otp}
                         </div>
-                        <p style="color: #64748b; font-size: 13px;">Valid for 10 minutes.</p>
+                        <p style="color: #64748b; font-size: 13px;">Valid for 10 minutes. Do not share this code.</p>
                     </div>
                 `
             });
-            return res.json({ message: 'Login OTP sent to your email.' });
+            return res.json({ message: `${otpPurpose === 'reset' ? 'Reset' : 'Login'} OTP sent to your email.` });
         }
 
         return res.json({
@@ -279,6 +287,38 @@ router.post('/login-otp', async (req, res) => {
     } catch (error) {
         console.error('OTP login error:', error);
         res.status(500).json({ message: 'Server error.' });
+    }
+});
+
+// POST /api/auth/reset-password
+router.post('/reset-password', async (req, res) => {
+    try {
+        const { identifier, type, otp, newPassword } = req.body;
+        if (!identifier || !['email', 'phone'].includes(type) || !otp || !newPassword) {
+            return res.status(400).json({ message: 'All fields are required.' });
+        }
+        if (String(newPassword).length < 6) {
+            return res.status(400).json({ message: 'New password must be at least 6 characters.' });
+        }
+
+        const cleanId = type === 'phone' ? normalizePhone(identifier) : identifier.trim().toLowerCase();
+        const check = await verifyOtpCode({ identifier: cleanId, type, purpose: 'reset', code: otp });
+        if (!check.ok) return res.status(400).json({ message: check.message });
+
+        const user = await User.findOne(type === 'phone' ? { phone: cleanId } : { email: cleanId });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found.' });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        user.activities.push({ action: 'Password Reset', details: `Password reset via ${type} OTP` });
+        await user.save();
+
+        res.json({ message: 'Password updated successfully! You can now sign in.' });
+    } catch (error) {
+        console.error('Reset password error:', error);
+        res.status(500).json({ message: 'Failed to reset password.' });
     }
 });
 
