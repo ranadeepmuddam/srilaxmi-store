@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api';
@@ -13,14 +13,21 @@ const Register = () => {
     const [emailOtp, setEmailOtp] = useState('');
     const [phoneOtp, setPhoneOtp] = useState('');
     const [otpSent, setOtpSent] = useState(false);
+    const [resendTimer, setResendTimer] = useState(0);
     const [demoPhoneOtp, setDemoPhoneOtp] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
 
+    useEffect(() => {
+        if (resendTimer <= 0) return;
+        const id = setTimeout(() => setResendTimer((t) => t - 1), 1000);
+        return () => clearTimeout(id);
+    }, [resendTimer]);
+
     const handleSendOtp = async (e) => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         setError('');
         if (!name.trim() || !email.trim() || !phone.trim() || password.length < 6) {
             setError('Enter name, email, 10-digit phone number, and password (min 6 chars).');
@@ -34,6 +41,7 @@ const Register = () => {
                 purpose: 'register'
             });
             setOtpSent(true);
+            setResendTimer(30);
             if (res.data.phoneOtpDemo) {
                 setDemoPhoneOtp(res.data.phoneOtpDemo);
             }
@@ -142,9 +150,20 @@ const Register = () => {
                         <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
                             {loading ? 'Verifying...' : 'Verify & Create Account'}
                         </button>
-                        <button type="button" className="btn btn-secondary btn-full" onClick={() => setOtpSent(false)}>
-                            Back / Edit Details
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                style={{ flex: 1 }}
+                                disabled={resendTimer > 0 || loading}
+                                onClick={() => handleSendOtp()}
+                            >
+                                {resendTimer > 0 ? `Resend OTP (${resendTimer}s)` : 'Resend OTP'}
+                            </button>
+                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
+                                Edit Details
+                            </button>
+                        </div>
                     </form>
                 )}
 

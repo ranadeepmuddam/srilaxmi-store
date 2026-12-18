@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api';
@@ -14,11 +14,18 @@ const Login = () => {
     const [identifier, setIdentifier] = useState('');
     const [otp, setOtp] = useState('');
     const [otpSent, setOtpSent] = useState(false);
+    const [resendTimer, setResendTimer] = useState(0);
     const [demoPhoneOtp, setDemoPhoneOtp] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { login, loginWithOtp } = useAuth();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (resendTimer <= 0) return;
+        const id = setTimeout(() => setResendTimer((t) => t - 1), 1000);
+        return () => clearTimeout(id);
+    }, [resendTimer]);
 
     const handlePasswordLogin = async (e) => {
         e.preventDefault();
@@ -35,7 +42,7 @@ const Login = () => {
     };
 
     const handleSendLoginOtp = async (e) => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         setError('');
         if (!identifier.trim()) {
             setError(`Please enter your ${otpType === 'email' ? 'email address' : 'phone number'}.`);
@@ -49,6 +56,7 @@ const Login = () => {
                 purpose: mode === 'forgot' ? 'reset' : 'login'
             });
             setOtpSent(true);
+            setResendTimer(30);
             setDemoPhoneOtp(res.data.phoneOtpDemo || '');
             toast.success(otpType === 'email' ? 'OTP sent to your email!' : 'Phone OTP generated!');
         } catch (err) {
@@ -211,9 +219,14 @@ const Login = () => {
                         <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
                             {loading ? 'Updating...' : 'Update Password'}
                         </button>
-                        <button type="button" className="btn btn-secondary btn-full" onClick={() => setOtpSent(false)}>
-                            Back
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} disabled={resendTimer > 0 || loading} onClick={() => handleSendLoginOtp()}>
+                                {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend OTP'}
+                            </button>
+                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
+                                Back
+                            </button>
+                        </div>
                     </form>
                 ) : (
                     <form onSubmit={handleVerifyLoginOtp}>
@@ -229,9 +242,14 @@ const Login = () => {
                         <button type="submit" className="btn btn-accent btn-full" disabled={loading} style={{ marginBottom: '8px' }}>
                             {loading ? 'Verifying...' : 'Verify & Sign In'}
                         </button>
-                        <button type="button" className="btn btn-secondary btn-full" onClick={() => setOtpSent(false)}>
-                            Change Email / Phone
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} disabled={resendTimer > 0 || loading} onClick={() => handleSendLoginOtp()}>
+                                {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend OTP'}
+                            </button>
+                            <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setOtpSent(false)}>
+                                Change
+                            </button>
+                        </div>
                     </form>
                 )}
 

@@ -68,7 +68,8 @@ router.post('/send-otp', async (req, res) => {
                 { identifier: cleanPhone, type: 'phone', purpose: 'register', codeHash: hashOtp(phoneOtp), expiresAt }
             ]);
 
-            await sendEmail({
+            // Fire-and-forget email so /send-otp responds in <150ms
+            sendEmail({
                 email: cleanEmail,
                 subject: 'Your Srilaxmi Store Verification OTP',
                 html: `
@@ -81,7 +82,7 @@ router.post('/send-otp', async (req, res) => {
                         <p style="color: #64748b; font-size: 13px;">This OTP is valid for 10 minutes. Do not share it with anyone.</p>
                     </div>
                 `
-            });
+            }).catch(err => console.error('Register OTP email error:', err.message));
 
             return res.json({
                 message: 'OTPs sent! Check your email inbox for Email OTP.',
@@ -113,7 +114,7 @@ router.post('/send-otp', async (req, res) => {
                 ? `Hi ${user.name}, use this OTP to reset your password:`
                 : `Your 6-digit login OTP for Srilaxmi Electrical &amp; Engineering is:`;
 
-            await sendEmail({
+            sendEmail({
                 email: cleanId,
                 subject,
                 html: `
@@ -126,7 +127,7 @@ router.post('/send-otp', async (req, res) => {
                         <p style="color: #64748b; font-size: 13px;">Valid for 10 minutes. Do not share this code.</p>
                     </div>
                 `
-            });
+            }).catch(err => console.error('Login/Reset OTP email error:', err.message));
             return res.json({ message: `${otpPurpose === 'reset' ? 'Reset' : 'Login'} OTP sent to your email.` });
         }
 
